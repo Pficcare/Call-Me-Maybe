@@ -18,12 +18,16 @@ from src.rules import (
 )
 
 
-@pytest.mark.parametrize("text", ["0", "-4.5", "2.0", "1e6", "1E-3", "05", "007.5"])
+@pytest.mark.parametrize(
+    "text", ["0", "-4.5", "2.0", "1e6", "1E-3", "05", "007.5"]
+)
 def test_number_complete_accepts(text: str) -> None:
     assert is_number_complete(text)
 
 
-@pytest.mark.parametrize("text", ["", "-", "1.", "1e", ".5", "+1", "1.2.3", "NaN", "２"])
+@pytest.mark.parametrize(
+    "text", ["", "-", "1.", "1e", ".5", "+1", "1.2.3", "NaN", "２"]
+)
 def test_number_complete_refuses(text: str) -> None:
     assert not is_number_complete(text)
 
@@ -80,7 +84,9 @@ def test_string_prefix_accepts(text: str) -> None:
     assert is_string_prefix(text)
 
 
-@pytest.mark.parametrize("text", ['say "hi"', "back\\slash", "line\nbreak", "tab\t"])
+@pytest.mark.parametrize(
+    "text", ['say "hi"', "back\\slash", "line\nbreak", "tab\t"]
+)
 def test_string_prefix_refuses(text: str) -> None:
     assert not is_string_prefix(text)
 
@@ -117,7 +123,9 @@ def test_value_rules_follow_the_type() -> None:
     assert is_value_prefix("fa", "boolean")
 
 
-@pytest.mark.parametrize("rule", [is_value_prefix, is_value_complete, is_value_end])
+@pytest.mark.parametrize(
+    "rule", [is_value_prefix, is_value_complete, is_value_end]
+)
 def test_unknown_type_is_refused(rule: Callable[[str, str], bool]) -> None:
     with pytest.raises(ValueError, match="Unsupported parameter type"):
         rule("1", "array")

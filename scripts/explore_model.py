@@ -14,7 +14,7 @@ def load_model() -> Small_LLM_Model:
 
 
 def show_tokens(model: Small_LLM_Model, text: str) -> None:
-    ids = model.encode(text)[0].tolist() 
+    ids = model.encode(text)[0].tolist()
     print(f"Text: {text!r}")
     print(f"{len(ids)} tokens:")
     for token_id in ids:
@@ -23,7 +23,7 @@ def show_tokens(model: Small_LLM_Model, text: str) -> None:
 
 
 def show_top_tokens(model: Small_LLM_Model, text: str, count: int) -> None:
-    ids = model.encode(text)[0].tolist() #Tensor 2d [1, n] On recup idx 0
+    ids = model.encode(text)[0].tolist()  # Tensor 2d [1, n] On recup idx 0
     logits = np.array(model.get_logits_from_input_ids(ids))
     probas = np.exp(logits - logits.max())
     probas = probas / probas.sum()
@@ -51,11 +51,14 @@ def show_vocab(model: Small_LLM_Model, text: str) -> None:
     print(f"Raw vocab text vs decoded text for {text!r}:")
     for token_id in model.encode(text)[0].tolist():
         raw = id_to_token.get(token_id)
-        print(f"  {token_id:>6} raw={raw!r:<10} decoded={model.decode([token_id])!r}")
+        decoded = model.decode([token_id])
+        print(f"  {token_id:>6} raw={raw!r:<10} decoded={decoded!r}")
     print()
 
 
-def generate_greedy_boy(model: Small_LLM_Model, text: str, max_tokens: int) -> None:
+def generate_greedy_boy(
+    model: Small_LLM_Model, text: str, max_tokens: int
+) -> None:
     ids = model.encode(text)[0].tolist()
     print(f"Text: {text!r}")
     print("Generated: ", end="")
@@ -72,7 +75,9 @@ def main() -> None:
     model = load_model()
 
     print("=== 1. Tokenization ===")
-    show_tokens(model, '{"name": "fn_add_numbers", "parameters": {"a": 265.0}}')
+    show_tokens(
+        model, '{"name": "fn_add_numbers", "parameters": {"a": 265.0}}'
+    )
 
     print("=== 2. Logits of the next token ===")
     show_top_tokens(model, "What is the sum of 2 and 3? The answer is", 5)
