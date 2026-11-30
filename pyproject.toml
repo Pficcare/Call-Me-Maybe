@@ -27,3 +27,4 @@ explicit = true
 
 [tool.mypy]
 exclude = ["^\\.venv/", "^llm_sdk/"]
+namespace_packages = false
