@@ -49,6 +49,12 @@ uv run python -m src [--functions_definition FILE] [--input FILE] [--output FILE
 | `--output` | `data/output/function_calls.json` |
 | `--model` | `Qwen/Qwen3-0.6B` |
 
+The default output name follows the subject (`function_calls.json`). The evaluation scale names it `function_calling_results.json`; to get that file, run:
+
+```sh
+uv run python -m src --output data/output/function_calling_results.json
+```
+
 ### Source files
 
 | File | Role |
@@ -187,6 +193,7 @@ A value is limited to 100 tokens, so the generation always stops.
 | Chat format of Qwen in both prompts, built by one function (`build_chat_prompt`) | clearly better than raw text (see "Performance analysis"); another model only needs this function to change |
 | No instruction sentence added to the prompts | each sentence we tried made the results worse |
 | `"` and `\` are forbidden inside strings | no escape sequence to handle, but a value cannot contain them (no `\d` in a generated regex) |
+| `torch` is listed in `pyproject.toml`, but never imported by `src/` | `llm_sdk` needs torch; listing it lets uv install the CPU build (from the `pytorch-cpu` index) instead of the much larger CUDA build. Our code only uses numpy |
 | `llm_sdk` is imported only when the model is loaded | an error in the input files is reported without waiting for torch |
 | A JSON file with invalid Unicode is refused when it is read | one check covers prompts, descriptions and parameter names |
 | A request that fails is reported on stderr and left out of the output file | one bad request does not stop the others, and every entry of the file follows the schema |
