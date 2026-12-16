@@ -12,6 +12,6 @@ data/output/
 .idea/
 *.swp
 .DS_Store
-en.subject.pdf
+*.pdf
 data.zip
 llm_sdk.zip
