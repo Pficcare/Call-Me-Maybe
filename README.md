@@ -46,7 +46,7 @@ uv run python -m src [--functions_definition FILE] [--input FILE] [--output FILE
 |---|---|
 | `--functions_definition` | `data/input/functions_definition.json` |
 | `--input` | `data/input/function_calling_tests.json` |
-| `--output` | `data/output/function_calling_results.json` |
+| `--output` | `data/output/function_calls.json` |
 | `--model` | `Qwen/Qwen3-0.6B` |
 
 ### Source files
@@ -87,7 +87,7 @@ Prompt: 'Replace all numbers in "Hello 34 I\'m 233 years old" with NUMBERS'
   -> fn_substitute_string_with_regex
   -> {'source_string': "Hello 34 I'm 233 years old", 'regex': '[0-9]+', 'replacement': 'NUMBERS'}
 
-11 function calls written to data/output/function_calling_results.json
+11 function calls written to data/output/function_calls.json
 ```
 
 The first entry of the output file:
