@@ -1,3 +1,9 @@
+"""Demo of the model without constraint.
+
+Shows tokens, logits, the vocabulary file and a greedy generation.
+Not used by the program.
+"""
+
 import json
 import time
 
@@ -6,6 +12,11 @@ from llm_sdk import Small_LLM_Model
 
 
 def load_model() -> Small_LLM_Model:
+    """Load the default model and print how long it took.
+
+    Returns:
+        The loaded model.
+    """
     print("Loading the model (downloaded on the first run)...")
     start = time.time()
     model = Small_LLM_Model()
@@ -14,6 +25,12 @@ def load_model() -> Small_LLM_Model:
 
 
 def show_tokens(model: Small_LLM_Model, text: str) -> None:
+    """Print the tokens of a text, with their id and decoded text.
+
+    Args:
+        model: The language model.
+        text: Text to tokenize.
+    """
     ids = model.encode(text)[0].tolist()
     print(f"Text: {text!r}")
     print(f"{len(ids)} tokens:")
@@ -23,6 +40,13 @@ def show_tokens(model: Small_LLM_Model, text: str) -> None:
 
 
 def show_top_tokens(model: Small_LLM_Model, text: str, count: int) -> None:
+    """Print the most likely next tokens, with logit and probability.
+
+    Args:
+        model: The language model.
+        text: Text before the next token.
+        count: Number of tokens to show.
+    """
     ids = model.encode(text)[0].tolist()  # Tensor 2d [1, n] On recup idx 0
     logits = np.array(model.get_logits_from_input_ids(ids))
     probas = np.exp(logits - logits.max())
@@ -40,6 +64,14 @@ def show_top_tokens(model: Small_LLM_Model, text: str, count: int) -> None:
 
 
 def show_vocab(model: Small_LLM_Model, text: str) -> None:
+    """Print the raw vocab.json entry and the decoded text of each token.
+
+    It shows, for example, that the file stores 'Ġ' for a space.
+
+    Args:
+        model: The language model.
+        text: Text to tokenize.
+    """
     path = model.get_path_to_vocab_file()
     with open(path, encoding="utf-8") as file:
         vocab = json.load(file)
@@ -59,6 +91,13 @@ def show_vocab(model: Small_LLM_Model, text: str) -> None:
 def generate_greedy_boy(
     model: Small_LLM_Model, text: str, max_tokens: int
 ) -> None:
+    """Generate tokens without constraint, always taking the best one.
+
+    Args:
+        model: The language model.
+        text: Beginning of the text.
+        max_tokens: Number of tokens to generate.
+    """
     ids = model.encode(text)[0].tolist()
     print(f"Text: {text!r}")
     print("Generated: ", end="")
@@ -72,6 +111,7 @@ def generate_greedy_boy(
 
 
 def main() -> None:
+    """Run the four demos."""
     model = load_model()
 
     print("=== 1. Tokenization ===")

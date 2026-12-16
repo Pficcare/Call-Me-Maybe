@@ -1,3 +1,5 @@
+"""Pydantic models of the input and output data."""
+
 from pydantic import BaseModel, ConfigDict, Field
 
 ArgumentValue = float | int | str | bool

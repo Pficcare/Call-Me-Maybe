@@ -1,3 +1,5 @@
+"""Entry point of the program: python -m src."""
+
 import sys
 
 from src.arguments import parser_args
@@ -8,6 +10,12 @@ from src.tokens import load_vocabulary
 
 
 def main() -> int:
+    """Load the inputs and the model, process the prompts, write the results.
+
+    Returns:
+        The exit code: 0 on success (even if some prompts failed), 1 on
+        error, 130 if interrupted with Ctrl+C.
+    """
     try:
         args = parser_args()
         functions = load_functions(args.functions_definition)
