@@ -19,6 +19,7 @@ The language model is Qwen3-0.6B, a very small model that often produces broken 
 | Reading and validating the input files | done |
 | Choosing the function | done |
 | Extracting `number`, `integer`, `boolean` and `string` arguments | done |
+| Allowed values (`enum`) on a parameter | done |
 | Writing the output file (`--output`) | done |
 | Unit tests (`make test`) | value rules done, other modules not yet |
 
@@ -180,6 +181,8 @@ JSON forbids leading zeros (`05`), but the rules accept them: otherwise the mode
 
 A value is limited to 100 tokens, so the generation always stops.
 
+**Allowed values.** A parameter can list its allowed values, for example `"firmware": {"type": "string", "enum": ["v1.0", "v2.0", "beta"]}`. Such a value is generated like a function name: the allowed tokens are those that continue one of the options, so the model cannot write another value. The options are also shown in the prompt (`firmware: string (one of: v1.0, v2.0, beta)`). Options of the other types are written as JSON (`1`, `0.5`, `true`) and inserted without quotes.
+
 ## Design decisions
 
 | Decision | Reason |
@@ -198,6 +201,8 @@ A value is limited to 100 tokens, so the generation always stops.
 | A JSON file with invalid Unicode is refused when it is read | one check covers prompts, descriptions and parameter names |
 | A request that fails is reported on stderr and left out of the output file | one bad request does not stop the others, and every entry of the file follows the schema |
 | `number` values are converted to float, and refused if they are too large | the subject shows `2.0`, and `inf` is not valid JSON |
+| `enum` values are generated with the same function as the function name (`generate_choice`) | one mechanism for every closed list; the value always belongs to the list, even when the request asks for another one ("firmware 3.5" gives `v2.0`) |
+| `enum` accepts any scalar value, not only strings, and must not be empty | a file with `"enum": [1, 2]` on an `integer` is handled instead of refusing the whole file; an empty list could never be generated |
 
 ## Performance analysis
 
@@ -232,6 +237,7 @@ On 10 of these requests, adding one instruction sentence to the prompt lowered t
 - The model sometimes copies the quotes of an empty string: `Repeat '' 5 times` gives `''`.
 - Regex meaning: "replace every digit" gave `digit`, "replace every space" gave ` / /`.
 - Some requests are misread: "Greet the user named O'Brien" chooses `fn_greet_formal`, "Greet Dr. Smith formally" gives the title `Dr. Smith`, "square root of 1e6" gives `10000`.
+- An `enum` option that contains `"` or `\`, or that does not match the type of its parameter, is not supported: its request can fail.
 - A request that chooses a function with a parameter type other than `number`, `integer`, `string` or `boolean` fails and is left out of the output file.
 
 ## Challenges faced
@@ -260,6 +266,7 @@ On 10 of these requests, adding one instruction sentence to the prompt lowered t
 | Number and integer rules | every text of up to 5 characters made of `0 1 5 . - e +`: once the leading zeros are removed, `json.loads` gives the same value (1392 numbers, 483 integers) |
 | Number beginnings | every beginning of a complete number is accepted, on the same texts |
 | Boolean rules | 9 requests with the real model, all correct |
+| Allowed values (`enum`) | 8 requests on `string`, `integer` (`1`, `10`, `100`), `number` and `boolean` options: every value belongs to its list; an empty or non-list `enum` is refused with a clear message |
 | String rule | every allowed token of the vocabulary is read back unchanged by `json.loads` |
 | Token table | 5000 random tokens, no difference with `model.decode` |
 | Input errors | missing file, invalid JSON, binary file, wrong types, duplicates, very deep JSON, byte order mark |
