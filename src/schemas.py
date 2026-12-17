@@ -1,14 +1,40 @@
 """Pydantic models of the input and output data."""
 
+import json
+
 from pydantic import BaseModel, ConfigDict, Field
 
 ArgumentValue = float | int | str | bool
 
 
 class ParameterSpec(BaseModel):
-    """Type of one function parameter."""
+    """Type of one function parameter, and its allowed values if any."""
 
     type: str
+    enum: list[ArgumentValue] | None = Field(default=None, min_length=1)
+
+
+def enum_choices(spec: ParameterSpec) -> list[str]:
+    """Write the allowed values of a parameter as the text to generate.
+
+    A string is kept as it is (the quotes are written by the program),
+    any other value is written as JSON: 1 -> '1', True -> 'true'.
+
+    Args:
+        spec: A parameter that has allowed values.
+
+    Returns:
+        The allowed values as text, in file order.
+    """
+    choices: list[str] = []
+    if spec.enum is None:
+        return choices
+    for value in spec.enum:
+        if spec.type == "string":
+            choices.append(str(value))
+        else:
+            choices.append(json.dumps(value))
+    return choices
 
 
 class ReturnSpec(BaseModel):

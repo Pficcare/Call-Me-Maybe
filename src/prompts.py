@@ -1,6 +1,6 @@
 """Build the prompts sent to the model."""
 
-from src.schemas import FunctionDefinition, PromptRequest
+from src.schemas import FunctionDefinition, PromptRequest, enum_choices
 
 
 def format_function(functions: list[FunctionDefinition]) -> str:
@@ -8,6 +8,9 @@ def format_function(functions: list[FunctionDefinition]) -> str:
 
     Example of line:
         - fn_add_numbers(a: number, b: number): Add two numbers.
+
+    A parameter with allowed values shows them:
+        firmware: string (one of: v1.0, beta)
 
     Args:
         functions: Functions to describe.
@@ -20,7 +23,10 @@ def format_function(functions: list[FunctionDefinition]) -> str:
     for function in functions:
         params: list[str] = []
         for name, spec in function.parameters.items():
-            params.append(f"{name}: {spec.type}")
+            param = f"{name}: {spec.type}"
+            if spec.enum is not None:
+                param += f" (one of: {', '.join(enum_choices(spec))})"
+            params.append(param)
         signature = f"{function.name}({', '.join(params)})"
         lines.append(f"- {signature}: {function.description}")
 

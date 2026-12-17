@@ -11,6 +11,7 @@ from src.schemas import (
     FunctionCall,
     FunctionDefinition,
     PromptRequest,
+    enum_choices,
 )
 from src.prompts import build_arguments_prompt, build_selection_prompt
 from src.decoder import generate_choice, generate_value
@@ -107,7 +108,8 @@ def extract_arguments(
     """Generate the arguments of the function as a JSON object.
 
     The program writes the keys, the quotes and the punctuation; the
-    model only generates the values, one parameter at a time.
+    model only generates the values, one parameter at a time. A
+    parameter with allowed values (enum) is generated as a choice.
 
     Args:
         request: The natural language request.
@@ -142,7 +144,10 @@ def extract_arguments(
 
         arguments += json.dumps(name) + ":" + quote
         ids = encode_text(model, prompt + arguments)
-        value = generate_value(model, vocab, ids, spec.type)
+        if spec.enum is not None:
+            value = generate_choice(model, vocab, ids, enum_choices(spec))
+        else:
+            value = generate_value(model, vocab, ids, spec.type)
         if spec.type in ("number", "integer"):
             value = remove_leading_zeros(value)
         arguments += value + quote + terminator
